@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>BASGAN XOX | Galatasaray</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<style>
+:root{
+ color-scheme:light;
+ --gold:#b58a35;
+ --red:#ad0b28;
+ --muted:#958a79;
+ --line:#e6d6b0;
+ --metal:linear-gradient(115deg,#9e7427,#e0b951,#fff0b8,#b58a35);
+}
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+body{
+ margin:0;
+ min-height:100vh;
+ font-family:Inter,Arial,sans-serif;
+ color:#35291d;
+ background:linear-gradient(145deg,#fff,#f8f2e6);
+}
+button,input{font:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.app{
+ max-width:650px;
+ margin:auto;
+ padding:10px 12px 100px;
+}
+header{
+ text-align:center;
+ padding:8px 0 16px;
+}
+.stars{
+ color:#c29a39;
+ letter-spacing:4px;
+ font-size:15px;
+}
+.logo{
+ width:65px;
+ height:65px;
+ object-fit:contain;
+}
+h1{
+ font-family:Orbitron,Arial,sans-serif;
+ font-size:28px;
+ margin:4px 0;
+ background:var(--metal);
+ -webkit-background-clip:text;
+ -webkit-text-fill-color:transparent;
+}
+.subtitle{
+ font-size:10px;
+ letter-spacing:2px;
+ font-weight:900;
+ color:var(--red);
+}
+.panel{
+ border:1px solid var(--line);
+ border-radius:18px;
+ background:white;
+ padding:12px;
+ margin-bottom:12px;
+ box-shadow:0 7px 25px #8e6a2010;
+}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:7px;
+}
+.stat{
+ background:#faf6ec;
+ border:1px solid var(--line);
+ border-radius:12px;
+ text-align:center;
+ padding:10px 3px;
+}
+.stat small{
+ display:block;
+ color:var(--muted);
+ font-size:9px;
+ font-weight:900;
+ margin-bottom:5px;
+}
+.stat strong{
+ font-size:20px;
+ color:var(--gold);
+}
+#lives{color:var(--red)}
+.board{
+ display:grid;
+ grid-template-columns:.85fr repeat(3,minmax(0,1fr));
+ gap:6px;
+ margin:14px 0;
+}
+.heading{
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ text-align:center;
+ font-size:10px;
+ font-weight:900;
+ padding:5px 1px;
+}
+.heading img{
+ width:40px;
+ height:40px;
+ object-fit:contain;
+}
+.heading .flag{
+ width:35px;
+ height:24px;
+ border-radius:3px;
+}
+.gsHeading{
+ color:var(--red);
+ background:#fff1ce;
+ border-radius:10px;
+ border:1px solid var(--line);
+}
+.cell{
+ position:relative;
+ aspect-ratio:1;
+ min-width:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ padding:0;
+ border:1px solid #d8c18a;
+ border-radius:11px;
+ background:linear-gradient(145deg,#fff,#f7f0df);
+ color:var(--gold);
+ font-size:29px;
+ font-weight:900;
+}
+.gsCell{
+ background:linear-gradient(145deg,#fff7df,#f3d88c);
+ color:var(--red);
+ border-color:#c6a14d;
+}
+.cell.selected{
+ outline:2px solid var(--red);
+ box-shadow:0 0 0 4px #d4af3733;
+}
+.cell.correct{
+ border:2px solid #25975c;
+ background:#e6f7ed;
+}
+.cell img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ object-position:top;
+}
+.cell span{
+ position:absolute;
+ bottom:0;
+ left:0;
+ right:0;
+ padding:6px 2px;
+ background:#fffffff2;
+ color:#17633a;
+ font-size:9px;
+ font-weight:900;
+}
+.cell.wrong{
+ background:#ffd0d0;
+ border-color:#d22;
+ animation:shake .35s;
+}
+@keyframes shake{
+ 25%{transform:translateX(-5px)}
+ 75%{transform:translateX(5px)}
+}
+.goldbtn{
+ width:100%;
+ border:0;
+ border-radius:12px;
+ padding:14px;
+ background:var(--metal);
+ color:#59390a;
+ font-weight:900;
+}
+.outline{
+ border:1px solid var(--line);
+ border-radius:11px;
+ padding:12px;
+ color:var(--gold);
+ background:white;
+ font-weight:800;
+ font-size:12px;
+}
+.actions{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+ margin-top:9px;
+}
+.target{
+ text-align:center;
+ padding:12px;
+ border-radius:11px;
+ background:#fff4d8;
+ color:var(--red);
+ font-size:12px;
+ font-weight:900;
+ margin-bottom:10px;
+}
+input:not([type=range]){
+ width:100%;
+ padding:13px;
+ border:1px solid var(--line);
+ border-radius:11px;
+ background:white;
+ color:#35291d;
+ outline:none;
+}
+input:focus{border-color:var(--gold)}
+input:disabled{background:#fafafa}
+.results{
+ max-height:250px;
+ overflow:auto;
+}
+.player{
+ display:flex;
+ align-items:center;
+ gap:11px;
+ width:100%;
+ background:white;
+ color:#35291d;
+ border:0;
+ border-bottom:1px solid #eee;
+ padding:10px 3px;
+ text-align:left;
+}
+.player img{
+ width:45px;
+ height:45px;
+ border-radius:9px;
+ object-fit:cover;
+ background:#f6edda;
+}
+.player b{font-size:13px}
+.player small{
+ display:block;
+ color:var(--muted);
+ font-size:10px;
+ margin-top:4px;
+}
+.message{
+ padding:10px;
+ text-align:center;
+ font-size:12px;
+ font-weight:800;
+}
+.status{
+ text-align:center;
+ color:var(--muted);
+ font-size:10px;
+ padding:7px;
+}
+.footer{
+ text-align:center;
+ color:var(--gold);
+ font-size:9px;
+ letter-spacing:2px;
+ padding:8px;
+}
+nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ display:flex;
+ justify-content:center;
+ z-index:30;
+ padding:10px 0 max(10px,env(safe-area-inset-bottom));
+ background:#fffffff2;
+ backdrop-filter:blur(15px);
+ border-top:1px solid var(--line);
+}
+nav button{
+ width:100px;
+ background:none;
+ border:0;
+ color:var(--gold);
+ font-size:10px;
+ font-weight:900;
+}
+nav span{
+ display:block;
+ font-size:22px;
+ margin-bottom:4px;
+}
+.modal{
+ position:fixed;
+ inset:0;
+ background:#0008;
+ z-index:100;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+}
+.modalbox{
+ width:100%;
+ max-width:420px;
+ max-height:85vh;
+ overflow:auto;
+ background:white;
+ border:1px solid var(--gold);
+ border-radius:20px;
+ padding:18px;
+}
+.modalbox h2{
+ text-align:center;
+ color:var(--gold);
+ font-size:19px;
+}
+.rank{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:12px 3px;
+ border-bottom:1px solid #eee;
+ font-size:13px;
+}
+.rank strong{color:var(--gold)}
+.rank b:last-child{
+ margin-left:auto;
+ color:var(--gold);
+}
+
+/* RADIO MYDONOSE */
+
+.radio{
+ border:1px solid #d6b56c;
+ border-radius:17px;
+ background:linear-gradient(135deg,#fff,#faf0d5);
+ padding:11px;
+ margin-bottom:12px;
+}
+.radioTop{
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+.radioIcon{
+ width:43px;
+ height:43px;
+ display:grid;
+ place-items:center;
+ border-radius:12px;
+ background:var(--metal);
+ color:var(--red);
+ font-size:25px;
+}
+.radioInfo{flex:1}
+.radioTitle{
+ font-family:Orbitron,Arial,sans-serif;
+ font-size:13px;
+ font-weight:900;
+ color:var(--red);
+}
+.radioSub{
+ font-size:9px;
+ color:var(--muted);
+ margin-top:4px;
+}
+.radioPlay{
+ width:41px;
+ height:41px;
+ border:0;
+ border-radius:50%;
+ background:var(--metal);
+ color:#68430a;
+ font-size:18px;
+}
+#radioStatus{
+ font-size:9px;
+ color:var(--muted);
+ margin-top:4px;
+ font-weight:800;
+}
+.wave{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:3px;
+ height:24px;
+ margin:4px 0;
+}
+.wave i{
+ width:4px;
+ height:4px;
+ border-radius:5px;
+ background:linear-gradient(#e9c25b,#b40b2b);
+}
+.wave.active i{
+ animation:wave .7s infinite alternate;
+}
+@keyframes wave{
+ from{height:4px}
+ to{height:24px}
+}
+.volume{
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+#volume{
+ flex:1;
+ min-width:0;
+ height:5px;
+ accent-color:#b58a35;
+}
+@media(prefers-reduced-motion:reduce){
+ *{animation:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+ <div class="stars">★★★★★</div>
+
+ <img class="logo"
+ src="https://media.api-sports.io/football/teams/645.png"
+ alt="Galatasaray">
+
+ <h1>BASGAN XOX</h1>
+
+ <div class="subtitle">
+ GALATASARAY • GOLD EDITION
+ </div>
+</header>
+
+<div class="radio" id="radioPanel">
+
+ <div class="radioTop">
+
+  <div class="radioIcon">♫</div>
+
+  <div class="radioInfo">
+
+   <div class="radioTitle">
+    RADIO MYDONOSE
+   </div>
+
+   <div class="radioSub">
+    BASGAN FM • INTERNATIONAL HITS
+   </div>
+
+   <div id="radioStatus">
+    ● RADYO HAZIR
+   </div>
+
+  </div>
+
+  <button class="radioPlay" id="radioPlay"
+  aria-label="Radyo aç veya kapat">▶</button>
+
+ </div>
+
+ <div class="wave" id="wave"></div>
+
+ <div class="volume">
+
+  <span>🔈</span>
+
+  <input id="volume" type="range"
+  min="0" max="1" step=".01" value=".4">
+
+  <span>🔊</span>
+
+ </div>
+
+ <audio id="radio" preload="none"></audio>
+
+</div>
+
+<div class="panel" id="capture">
+
+ <div class="stats">
+
+  <div class="stat">
+   <small>PUAN</small>
+   <strong id="score">0</strong>
+  </div>
+
+  <div class="stat">
+   <small>SÜRE</small>
+   <strong id="timer">02:00</strong>
+  </div>
+
+  <div class="stat">
+   <small>HAK</small>
+   <strong id="lives">♥♥♥</strong>
+  </div>
+
+ </div>
+
+ <div id="board" class="board"></div>
+
+ <div id="gameStatus" class="status">
+ Futbolcular hazırlanıyor...
+ </div>
+
+ <div class="footer">
+ BASGAN XOX • WEAREGALA
+ </div>
+
+</div>
+
+<div class="panel">
+
+ <div id="target" class="target">
+ Bir kutucuk seç
+ </div>
+
+ <input id="search"
+ placeholder="Futbolcu adı yaz..."
+ autocomplete="off" disabled>
+
+ <div id="results" class="results"></div>
+
+ <div id="message" class="message"></div>
+
+ <button class="goldbtn" onclick="newGame()">
+ 🦁 YENİ OYUN
+ </button>
+
+ <div class="actions">
+
+  <button class="outline" onclick="saveImage()">
+   📸 Görsel kaydet
+  </button>
+
+  <button class="outline" onclick="showRanks()">
+   🏆 Sıralama
+  </button>
+
+ </div>
+
+ <button class="outline"
+ style="width:100%;margin-top:8px"
+ onclick="showHelp()">
+ ❔ Nasıl oynanır?
+ </button>
+
+</div>
+
+<div class="panel" style="text-align:center">
+
+ <small style="color:#958a79">
+ KİŞİSEL REKOR
+ </small>
+
+ <h2 id="record"
+ style="color:#b58a35;margin:8px">0</h2>
+
+ <div id="online" class="status">
+ Firebase bağlanıyor...
+ </div>
+
+</div>
+
+</div>
+
+<nav>
+
+ <button onclick="newGame()">
+  <span>⚽</span>OYNA
+ </button>
+
+ <button onclick="showRanks()">
+  <span>🏆</span>SIRALAMA
+ </button>
+
+ <button onclick="toggleRadio()">
+  <span>🎵</span>RADYO
+ </button>
+
+ <button onclick="showProfile()">
+  <span>👤</span>PROFİL
+ </button>
+
+</nav>
+
+<div id="modal" class="modal" hidden>
+
+ <div class="modalbox">
+
+  <h2 id="modalTitle"></h2>
+
+  <div id="modalContent"></div>
+
+  <button class="goldbtn"
+  style="margin-top:15px"
+  onclick="closeModal()">KAPAT</button>
+
+ </div>
+
+</div>
+
+<script>
+
+const $=id=>document.getElementById(id);
+
+function getLocal(k,d){
+ try{return localStorage.getItem(k)??d}
+ catch{return d}
+}
+
+function setLocal(k,v){
+ try{localStorage.setItem(k,v)}
+ catch{}
+}
+
+const API=
+"https://gshd-xox.obasgan16.workers.dev/players";
+
+const firebaseConfig={
+ apiKey:"AIzaSyDKO1Ad8yZbXIU7ucAJ2BdN-KzRtM94Ghc",
+ authDomain:"gshd-160b0.firebaseapp.com",
+ projectId:"gshd-160b0",
+ databaseURL:"https://gshd-160b0-default-rtdb.firebaseio.com/",
+ appId:"1:173069154492:web:886b0de8b0c8fdddcc78b9"
+};
+
+/* RADIO MYDONOSE */
+
+const RADIO_URL=
+"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_MYDONOSE128AAC.aac";
+
+const radio=$("radio");
+
+radio.src=RADIO_URL;
+
+let radioEnabled=
+getLocal("basganRadioEnabled","true")!=="false";
+
+let radioStarting=false;
+
+let savedVolume=Number(
+ getLocal("basganRadioVolume",".4")
+);
+
+if(!Number.isFinite(savedVolume))savedVolume=.4;
+
+radio.volume=Math.max(0,Math.min(1,savedVolume));
+
+$("volume").value=radio.volume;
+
+for(let i=0;i<32;i++){
+
+ const bar=document.createElement("i");
+
+ bar.style.animationDelay=Math.random()*.8+"s";
+
+ bar.style.animationDuration=.3+Math.random()*.7+"s";
+
+ $("wave").appendChild(bar);
+
+}
+
+async function startRadio(){
+
+ if(!radioEnabled||radioStarting)return;
+
+ radioStarting=true;
+
+ $("radioStatus").textContent="● BAĞLANIYOR...";
+
+ try{
+
+  if(radio.error)radio.load();
+
+  await radio.play();
+
+ }catch{
+
+  if(radioEnabled){
+
+   $("radioStatus").textContent=
+   "▶ BAŞLATMAK İÇİN DOKUN";
+
+  }
+
+ }finally{
+
+  radioStarting=false;
+
+ }
+
+}
+
+function toggleRadio(){
+
+ if(!radio.paused||radioStarting){
+
+  radioEnabled=false;
+
+  radio.pause();
+
+  $("radioStatus").textContent="● RADYO KAPALI";
+
+ }else{
+
+  radioEnabled=true;
+
+  startRadio();
+
+ }
+
+ setLocal("basganRadioEnabled",radioEnabled);
+
+}
+
+$("radioPlay").onclick=toggleRadio;
+
+radio.onplaying=()=>{
+
+ $("radioPlay").textContent="Ⅱ";
+
+ $("wave").classList.add("active");
+
+ $("radioStatus").textContent="● CANLI YAYIN";
+
+ $("radioStatus").style.color="#198754";
+
+};
+
+radio.onpause=()=>{
+
+ $("radioPlay").textContent="▶";
+
+ $("wave").classList.remove("active");
+
+ $("radioStatus").textContent=
+ radioEnabled?"● RADYO DURDU":"● RADYO KAPALI";
+
+ $("radioStatus").style.color="#958a79";
+
+};
+
+radio.onwaiting=()=>{
+
+ $("radioStatus").textContent="● YÜKLENİYOR...";
+
+};
+
+radio.onerror=()=>{
+
+ $("radioPlay").textContent="▶";
+
+ $("wave").classList.remove("active");
+
+ $("radioStatus").textContent=
+ "● YAYIN AÇILAMADI • TEKRAR DENE";
+
+ $("radioStatus").style.color="#ad0b28";
+
+};
+
+$("volume").oninput=e=>{
+
+ radio.volume=Number(e.target.value);
+
+ setLocal("basganRadioVolume",radio.volume);
+
+};
+
+function unlockRadio(e){
+
+ if(e.target.closest("#radioPanel"))return;
+
+ if(radioEnabled&&radio.paused){
+
+  startRadio();
+
+ }
+
+ document.removeEventListener("click",unlockRadio);
+
+}
+
+document.addEventListener("click",unlockRadio);
+
+if(radioEnabled)startRadio();
+
+/* TAKIMLAR */
+
+const GS="Q495299";
+
+const CLUBS={
+
+ Q495299:["Galatasaray",645],
+ Q8682:["Real Madrid",541],
+ Q7156:["Barcelona",529],
+ Q9617:["Arsenal",42],
+ Q9616:["Chelsea",49],
+
+ bayern:["Bayern Münih",157],
+ inter:["Inter",505],
+ milan:["Milan",489],
+ psg:["PSG",85],
+ juventus:["Juventus",496],
+ atletico:["Atletico Madrid",530],
+ liverpool:["Liverpool",40],
+ united:["Manchester United",33],
+ city:["Manchester City",50],
+ napoli:["Napoli",492],
+ ajax:["Ajax",194]
+
+};
+
+/* ÜLKELER */
+
+const COUNTRIES={
+
+ Q155:["Brezilya","br"],
+ Q142:["Fransa","fr"],
+ Q43:["Türkiye","tr"],
+ Q29:["İspanya","es"],
+ Q183:["Almanya","de"],
+ Q38:["İtalya","it"],
+ Q414:["Arjantin","ar"],
+ Q45:["Portekiz","pt"],
+ Q55:["Hollanda","nl"],
+ Q31:["Belçika","be"],
+ Q30:["ABD","us"],
+ Q34:["İsveç","se"],
+ Q35:["Danimarka","dk"],
+ Q20:["Norveç","no"],
+ Q145:["Birleşik Krallık","gb"],
+ Q21:["İngiltere","gb-eng"],
+ Q39:["İsviçre","ch"],
+ Q36:["Polonya","pl"],
+ Q219:["Bulgaristan","bg"],
+ Q224:["Hırvatistan","hr"],
+ Q403:["Sırbistan","rs"],
+ Q1028:["Fas","ma"],
+ Q1033:["Nijerya","ng"],
+ Q1041:["Senegal","sn"],
+ Q79:["Mısır","eg"],
+ Q77:["Uruguay","uy"],
+ Q298:["Şili","cl"],
+ Q739:["Kolombiya","co"],
+ Q1008:["Fildişi Sahili","ci"],
+ Q17:["Japonya","jp"],
+ Q884:["Güney Kore","kr"],
+ Q408:["Avustralya","au"],
+ Q159:["Rusya","ru"],
+ Q96:["Meksika","mx"],
+ Q16:["Kanada","ca"],
+ Q41:["Yunanistan","gr"],
+ Q218:["Romanya","ro"],
+ Q213:["Çekya","cz"],
+ Q1000:["Gabon","ga"],
+ Q28:["Macaristan","hu"],
+ Q1009:["Kamerun","cm"],
+ Q262:["Cezayir","dz"]
+
+};
+
+/* FUTBOLCU ARŞİVİ */
+
+const RAW=[
+
+ /* GALATASARAY */
+
+ ["Mauro Icardi","Q414",GS,"inter","psg"],
+ ["Victor Osimhen","Q1033",GS,"napoli"],
+ ["Fernando Muslera","Q77",GS],
+ ["Wesley Sneijder","Q55",GS,"Q8682","inter","ajax"],
+ ["Didier Drogba","Q1008",GS,"Q9616"],
+ ["Gheorghe Hagi","Q218",GS,"Q8682","Q7156"],
+ ["Gheorghe Popescu","Q218",GS,"Q7156"],
+ ["Claudio Taffarel","Q155",GS],
+ ["Felipe Melo","Q155",GS,"juventus","inter"],
+ ["Marcão","Q155",GS],
+ ["Elano","Q155",GS,"city"],
+ ["Lincoln","Q155",GS],
+ ["Mariano","Q155",GS],
+ ["Gabriel Sara","Q155",GS],
+ ["Fernando Reges","Q155",GS,"city"],
+ ["Alex Telles","Q155",GS,"inter","united"],
+ ["Maicon","Q155",GS],
+ ["Jô","Q155",GS,"city"],
+ ["Tetê","Q155",GS],
+ ["Carlos Vinícius","Q155",GS],
+ ["Bafétimbi Gomis","Q142",GS],
+ ["Franck Ribéry","Q142",GS,"bayern"],
+ ["Sacha Boey","Q142",GS,"bayern"],
+ ["Tanguy Ndombele","Q142",GS,"napoli"],
+ ["Steven Nzonzi","Q142",GS],
+ ["Lionel Carole","Q142",GS],
+ ["Leroy Sané","Q183",GS,"bayern","city"],
+ ["Lukas Podolski","Q183",GS,"Q9617","bayern"],
+ ["Kerem Demirbay","Q183",GS],
+ ["Hamit Altıntop","Q43",GS,"Q8682","bayern"],
+ ["Arda Turan","Q43",GS,"Q7156","atletico"],
+ ["Hakan Şükür","Q43",GS,"inter"],
+ ["Emre Belözoğlu","Q43",GS,"inter","atletico"],
+ ["Okan Buruk","Q43",GS,"inter"],
+ ["Ümit Davala","Q43",GS,"milan"],
+ ["Barış Alper Yılmaz","Q43",GS],
+ ["Yunus Akgün","Q43",GS],
+ ["Kerem Aktürkoğlu","Q43",GS],
+ ["Abdülkerim Bardakcı","Q43",GS],
+ ["Kaan Ayhan","Q43",GS],
+ ["Berkan Kutlu","Q43",GS],
+ ["Eren Elmalı","Q43",GS],
+ ["Burak Yılmaz","Q43",GS],
+ ["Selçuk İnan","Q43",GS],
+ ["Sabri Sarıoğlu","Q43",GS],
+ ["Bülent Korkmaz","Q43",GS],
+ ["Metin Oktay","Q43",GS],
+ ["Tanju Çolak","Q43",GS],
+ ["Hasan Şaş","Q43",GS],
+ ["Arif Erdem","Q43",GS],
+ ["Necati Ateş","Q43",GS],
+ ["Ümit Karan","Q43",GS],
+ ["Ergün Penbe","Q43",GS],
+ ["Tugay Kerimoğlu","Q43",GS],
+ ["Dries Mertens","Q31",GS,"napoli"],
+ ["Jason Denayer","Q31",GS],
+ ["Davinson Sánchez","Q739",GS,"ajax"],
+ ["Radamel Falcao","Q739",GS,"atletico","united","Q9616"],
+ ["Faryd Mondragón","Q739",GS],
+ ["Lucas Torreira","Q77",GS,"Q9617","atletico"],
+ ["Hakim Ziyech","Q1028",GS,"Q9616","ajax"],
+ ["Younès Belhanda","Q1028",GS],
+ ["Nordin Amrabat","Q1028",GS],
+ ["Nicolò Zaniolo","Q38",GS],
+ ["Morgan De Sanctis","Q38",GS,"napoli","juventus"],
+ ["Ryan Babel","Q55",GS,"liverpool","ajax"],
+ ["Ryan Donk","Q55",GS],
+ ["Nigel de Jong","Q55",GS,"ajax","city","milan"],
+ ["Patrick van Aanholt","Q55",GS,"Q9616"],
+ ["Frank de Boer","Q55",GS,"Q7156","ajax"],
+ ["Emmanuel Eboué","Q1008",GS,"Q9617"],
+ ["Wilfried Zaha","Q1008",GS,"united"],
+ ["Abdul Kader Keïta","Q1008",GS],
+ ["Serge Aurier","Q1008",GS,"psg"],
+ ["Sérgio Oliveira","Q45",GS],
+ ["Bruma","Q45",GS],
+ ["Juan Mata","Q29",GS,"Q9616","united"],
+ ["Albert Riera","Q29",GS,"liverpool","city"],
+ ["Milan Baroš","Q213",GS,"liverpool"],
+ ["Tomas Ujfalusi","Q213",GS,"atletico"],
+ ["Harry Kewell","Q408",GS,"liverpool"],
+ ["Johan Elmander","Q34",GS],
+ ["Jimmy Durmaz","Q34",GS],
+ ["Mario Lemina","Q1000",GS,"juventus"],
+ ["Roland Sallai","Q28",GS],
+ ["Ismail Jakobs","Q1041",GS],
+ ["Mbaye Diagne","Q1041",GS],
+ ["Badou Ndiaye","Q1041",GS],
+ ["Mostafa Mohamed","Q79",GS],
+ ["Yuto Nagatomo","Q17",GS,"inter"],
+ ["Martin Linnes","Q20",GS],
+ ["Omar Elabdellaoui","Q20",GS],
+ ["Fredrik Midtsjø","Q20",GS],
+ ["Mathias Ross","Q35",GS],
+ ["Blerim Džemaili","Q39",GS,"napoli"],
+ ["Eren Derdiyok","Q39",GS],
+ ["Haris Seferović","Q39",GS],
+ ["Sofiane Feghouli","Q262",GS],
+ ["Rigobert Song","Q1009",GS,"liverpool"],
+ ["Aurelien Chedjou","Q1009",GS],
+ ["Giovani dos Santos","Q96",GS,"Q7156"],
+ ["Olimpiu Moruțan","Q218",GS],
+ ["Alexandru Cicâldău","Q218",GS],
+
+ /* REAL MADRID */
+
+ ["Marcelo","Q155","Q8682"],
+ ["Roberto Carlos","Q155","Q8682","inter"],
+ ["Vinícius Júnior","Q155","Q8682"],
+ ["Kaká","Q155","Q8682","milan"],
+ ["Ronaldo Nazário","Q155","Q8682","Q7156","inter","milan"],
+ ["Rodrygo","Q155","Q8682"],
+ ["Éder Militão","Q155","Q8682"],
+ ["Karim Benzema","Q142","Q8682"],
+ ["Zinedine Zidane","Q142","Q8682","juventus"],
+ ["Kylian Mbappé","Q142","Q8682","psg"],
+ ["Eduardo Camavinga","Q142","Q8682"],
+ ["Aurélien Tchouaméni","Q142","Q8682"],
+ ["Ferland Mendy","Q142","Q8682"],
+ ["Arda Güler","Q43","Q8682"],
+ ["Nuri Şahin","Q43","Q8682","liverpool"],
+ ["Mesut Özil","Q183","Q8682","Q9617"],
+ ["Toni Kroos","Q183","Q8682","bayern"],
+ ["Sami Khedira","Q183","Q8682","juventus"],
+ ["Antonio Rüdiger","Q183","Q8682","Q9616"],
+ ["Cristiano Ronaldo","Q45","Q8682","united","juventus"],
+ ["Luís Figo","Q45","Q8682","Q7156","inter"],
+ ["Pepe","Q45","Q8682"],
+ ["Luka Modrić","Q224","Q8682"],
+ ["Sergio Ramos","Q29","Q8682","psg"],
+ ["Iker Casillas","Q29","Q8682"],
+ ["Xabi Alonso","Q29","Q8682","liverpool","bayern"],
+ ["Raúl González","Q29","Q8682"],
+ ["Thibaut Courtois","Q31","Q8682","Q9616","atletico"],
+ ["Eden Hazard","Q31","Q8682","Q9616"],
+ ["Ángel Di María","Q414","Q8682","united","psg","juventus"],
+ ["Gonzalo Higuaín","Q414","Q8682","napoli","juventus","milan","Q9616"],
+ ["Federico Valverde","Q77","Q8682"],
+
+ /* BARCELONA */
+
+ ["Ronaldinho","Q155","Q7156","psg","milan"],
+ ["Neymar","Q155","Q7156","psg"],
+ ["Rivaldo","Q155","Q7156","milan"],
+ ["Dani Alves","Q155","Q7156","juventus","psg"],
+ ["Raphinha","Q155","Q7156"],
+ ["Philippe Coutinho","Q155","Q7156","liverpool","bayern","inter"],
+ ["Thierry Henry","Q142","Q7156","Q9617","juventus"],
+ ["Antoine Griezmann","Q142","Q7156","atletico"],
+ ["Ousmane Dembélé","Q142","Q7156","psg"],
+ ["Jules Koundé","Q142","Q7156"],
+ ["Éric Abidal","Q142","Q7156"],
+ ["Samuel Umtiti","Q142","Q7156"],
+ ["İlkay Gündoğan","Q183","Q7156","city"],
+ ["Marc-André ter Stegen","Q183","Q7156"],
+ ["Lionel Messi","Q414","Q7156","psg"],
+ ["Javier Mascherano","Q414","Q7156","liverpool"],
+ ["Luis Suárez","Q77","Q7156","liverpool","ajax","atletico"],
+ ["Robert Lewandowski","Q36","Q7156","bayern"],
+ ["Xavi Hernández","Q29","Q7156"],
+ ["Andrés Iniesta","Q29","Q7156"],
+ ["Gerard Piqué","Q29","Q7156","united"],
+ ["Pedri","Q29","Q7156"],
+ ["Gavi","Q29","Q7156"],
+ ["Sergio Busquets","Q29","Q7156"],
+ ["Frenkie de Jong","Q55","Q7156","ajax"],
+ ["Patrick Kluivert","Q55","Q7156","ajax","milan"],
+ ["Memphis Depay","Q55","Q7156","united","atletico"],
+ ["Samuel Eto'o","Q1009","Q7156","inter","Q9616","Q8682"],
+
+ /* ARSENAL */
+
+ ["Gabriel Jesus","Q155","Q9617","city"],
+ ["Gabriel Martinelli","Q155","Q9617"],
+ ["Gabriel Magalhães","Q155","Q9617"],
+ ["David Luiz","Q155","Q9617","Q9616","psg"],
+ ["Willian","Q155","Q9617","Q9616"],
+ ["William Saliba","Q142","Q9617"],
+ ["Patrick Vieira","Q142","Q9617","inter","juventus","milan","city"],
+ ["Robert Pirès","Q142","Q9617"],
+ ["Laurent Koscielny","Q142","Q9617"],
+ ["Olivier Giroud","Q142","Q9617","Q9616","milan"],
+ ["Per Mertesacker","Q183","Q9617"],
+ ["Kai Havertz","Q183","Q9617","Q9616"],
+ ["Cesc Fàbregas","Q29","Q9617","Q7156","Q9616"],
+ ["Santi Cazorla","Q29","Q9617"],
+ ["Mikel Arteta","Q29","Q9617","psg"],
+ ["Robin van Persie","Q55","Q9617","united"],
+ ["Dennis Bergkamp","Q55","Q9617","ajax","inter"],
+ ["Petr Čech","Q213","Q9617","Q9616"],
+ ["Alexis Sánchez","Q298","Q9617","Q7156","united","inter"],
+ ["Pierre-Emerick Aubameyang","Q1000","Q9617","Q7156","Q9616","milan"],
+
+ /* CHELSEA */
+
+ ["Thiago Silva","Q155","Q9616","psg","milan"],
+ ["Oscar","Q155","Q9616"],
+ ["Ramires","Q155","Q9616"],
+ ["N'Golo Kanté","Q142","Q9616"],
+ ["Florent Malouda","Q142","Q9616"],
+ ["Claude Makélélé","Q142","Q9616","Q8682","psg"],
+ ["Nicolas Anelka","Q142","Q9616","Q9617","Q8682","psg","liverpool","city","juventus"],
+ ["Christopher Nkunku","Q142","Q9616","psg"],
+ ["Timo Werner","Q183","Q9616"],
+ ["Michael Ballack","Q183","Q9616","bayern"],
+ ["Fernando Torres","Q29","Q9616","liverpool","atletico","milan"],
+ ["Diego Costa","Q29","Q9616","atletico"],
+ ["Pedro Rodríguez","Q29","Q7156","Q9616"],
+ ["Romelu Lukaku","Q31","Q9616","united","inter","napoli"],
+ ["Kevin De Bruyne","Q31","Q9616","city"],
+ ["Arjen Robben","Q55","Q9616","Q8682","bayern"],
+
+ /* BAYERN MÜNİH */
+
+ ["Lúcio","Q155","bayern","inter","juventus"],
+ ["Zé Roberto","Q155","bayern","Q8682"],
+ ["Giovane Élber","Q155","bayern","milan"],
+ ["Kingsley Coman","Q142","bayern","psg","juventus"],
+ ["Dayot Upamecano","Q142","bayern"],
+ ["Benjamin Pavard","Q142","bayern","inter"],
+ ["Lucas Hernández","Q142","bayern","atletico","psg"],
+ ["Thomas Müller","Q183","bayern"],
+ ["Manuel Neuer","Q183","bayern"],
+ ["Joshua Kimmich","Q183","bayern"],
+ ["Leon Goretzka","Q183","bayern"],
+ ["Bastian Schweinsteiger","Q183","bayern","united"],
+ ["Philipp Lahm","Q183","bayern"],
+ ["Miroslav Klose","Q183","bayern"],
+ ["Mario Gómez","Q183","bayern"],
+ ["Mario Götze","Q183","bayern"],
+ ["Rafinha","Q155","bayern"],
+ ["Sadio Mané","Q1041","bayern","liverpool"],
+ ["Kim Min-jae","Q884","bayern","napoli"],
+
+ /* DİĞER TAKIMLAR */
+
+ ["Mohamed Salah","Q79","liverpool","Q9616"],
+ ["Alisson Becker","Q155","liverpool"],
+ ["Roberto Firmino","Q155","liverpool"],
+ ["Fabinho","Q155","liverpool","Q8682"],
+ ["Ibrahima Konaté","Q142","liverpool"],
+ ["Djibril Cissé","Q142","liverpool"],
+ ["Dietmar Hamann","Q183","liverpool","bayern","city"],
+ ["Christian Ziege","Q183","liverpool","bayern","milan"],
+ ["Virgil van Dijk","Q55","liverpool"],
+ ["Cody Gakpo","Q55","liverpool"],
+ ["Darwin Núñez","Q77","liverpool"],
+ ["Casemiro","Q155","united","Q8682"],
+ ["Antony","Q155","united","ajax"],
+ ["Fred","Q155","united"],
+ ["Paul Pogba","Q142","united","juventus"],
+ ["Raphaël Varane","Q142","united","Q8682"],
+ ["Anthony Martial","Q142","united"],
+ ["Morgan Schneiderlin","Q142","united"],
+ ["Bruno Fernandes","Q45","united"],
+ ["Lisandro Martínez","Q414","united","ajax"],
+ ["Edinson Cavani","Q77","united","psg","napoli"],
+ ["Ederson","Q155","city"],
+ ["Fernandinho","Q155","city"],
+ ["Bernardo Silva","Q45","city"],
+ ["Rúben Dias","Q45","city"],
+ ["Samir Nasri","Q142","city","Q9617"],
+ ["Aymeric Laporte","Q29","city"],
+ ["Erling Haaland","Q20","city"],
+ ["Sergio Agüero","Q414","city","atletico","Q7156"],
+ ["Carlos Tévez","Q414","city","united","juventus"],
+ ["Marquinhos","Q155","psg"],
+ ["Lucas Moura","Q155","psg"],
+ ["Maxwell","Q155","psg","Q7156","inter","ajax"],
+ ["Blaise Matuidi","Q142","psg","juventus"],
+ ["Adrien Rabiot","Q142","psg","juventus"],
+ ["Presnel Kimpembe","Q142","psg"],
+ ["Julian Draxler","Q183","psg"],
+ ["Marco Verratti","Q38","psg"],
+ ["Zlatan Ibrahimović","Q34","psg","milan","inter","juventus","Q7156","united","ajax"],
+ ["Gianluigi Buffon","Q38","juventus","psg"],
+ ["Alessandro Del Piero","Q38","juventus"],
+ ["Giorgio Chiellini","Q38","juventus"],
+ ["Leonardo Bonucci","Q38","juventus","milan"],
+ ["Andrea Pirlo","Q38","juventus","milan","inter"],
+ ["Paulo Dybala","Q414","juventus"],
+ ["David Trezeguet","Q142","juventus"],
+ ["Lilian Thuram","Q142","juventus","Q7156"],
+ ["Douglas Costa","Q155","juventus","bayern"],
+ ["Alex Sandro","Q155","juventus"],
+ ["Júlio César","Q155","inter"],
+ ["Adriano","Q155","inter"],
+ ["Javier Zanetti","Q414","inter"],
+ ["Diego Milito","Q414","inter"],
+ ["Lautaro Martínez","Q414","inter"],
+ ["Marcus Thuram","Q142","inter"],
+ ["Youri Djorkaeff","Q142","inter"],
+ ["Lothar Matthäus","Q183","inter","bayern"],
+ ["Jürgen Klinsmann","Q183","inter","bayern"],
+ ["Andreas Brehme","Q183","inter","bayern"],
+ ["Hakan Çalhanoğlu","Q43","inter","milan"],
+ ["Paolo Maldini","Q38","milan"],
+ ["Alessandro Nesta","Q38","milan"],
+ ["Gennaro Gattuso","Q38","milan"],
+ ["Andriy Shevchenko","Q212","milan","Q9616"],
+ ["Cafu","Q155","milan"],
+ ["Alexandre Pato","Q155","milan","Q9616"],
+ ["Robinho","Q155","milan","Q8682","city"],
+ ["Theo Hernández","Q142","milan","Q8682"],
+ ["Mike Maignan","Q142","milan"],
+ ["Franck Kessié","Q1008","milan","Q7156"],
+ ["Rafael Leão","Q45","milan"],
+ ["Antoine Griezmann","Q142","atletico","Q7156"],
+ ["Kevin Gameiro","Q142","atletico","psg"],
+ ["Thomas Lemar","Q142","atletico"],
+ ["João Félix","Q45","atletico","Q9616","Q7156","milan"],
+ ["Jan Oblak","Q215","atletico"],
+ ["Diego Godín","Q77","atletico","inter"],
+ ["José María Giménez","Q77","atletico"],
+ ["Edinson Cavani","Q77","napoli","psg","united"],
+ ["Ezequiel Lavezzi","Q414","napoli","psg"],
+ ["Diego Maradona","Q414","napoli","Q7156"],
+ ["Allan","Q155","napoli"],
+ ["Jorginho","Q38","napoli","Q9616","Q9617"],
+ ["Kalidou Koulibaly","Q1041","napoli","Q9616"],
+ ["Piotr Zieliński","Q36","napoli","inter"],
+ ["Davy Klaassen","Q55","ajax","inter"],
+ ["Daley Blind","Q55","ajax","united","bayern"],
+ ["Matthijs de Ligt","Q55","ajax","juventus","bayern","united"],
+ ["Christian Eriksen","Q35","ajax","inter","united"],
+ ["Hakim Ziyech","Q1028","ajax","Q9616",GS],
+ ["David Neres","Q155","ajax","napoli"],
+ ["Antony","Q155","ajax","united"]
+
+];
+
+COUNTRIES.Q212=["Ukrayna","ua"];
+COUNTRIES.Q215=["Slovenya","si"];
+
+/* VERİ İŞLEME */
+
+function normalize(s){
+
+ return String(s||"")
+ .toLocaleLowerCase("tr")
+ .normalize("NFD")
+ .replace(/[\u0300-\u036f]/g,"")
+ .replace(/ı/g,"i")
+ .replace(/[^a-z0-9 ]/g,"")
+ .trim();
+
+}
+
+function esc(s){
+
+ return String(s||"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ })[c]);
+
+}
+
+function fallbackData(){
+
+ return RAW.flatMap(([name,country,...clubs])=>
+
+  clubs.map(club=>({
+   name,country,club,photo:""
+  }))
+
+ );
+
+}
+
+function mergePlayers(raw){
+
+ const map=new Map();
+
+ raw.forEach(p=>{
+
+  if(!p.name||!p.club||!p.country)return;
+
+  const id=normalize(p.name);
+
+  if(!id)return;
+
+  if(!map.has(id)){
+
+   map.set(id,{
+    id,
+    name:p.name,
+    clubs:[],
+    countries:[],
+    photo:""
+   });
+
+  }
+
+  const item=map.get(id);
+
+  if(CLUBS[p.club]&&!item.clubs.includes(p.club))
+   item.clubs.push(p.club);
+
+  if(COUNTRIES[p.country]&&
+  !item.countries.includes(p.country))
+   item.countries.push(p.country);
+
+  if(!item.photo&&p.photo)
+   item.photo=p.photo;
+
+ });
+
+ return [...map.values()].filter(p=>
+ p.clubs.length&&p.countries.length);
+
+}
+
+/* OYUN DEĞİŞKENLERİ */
+
+let players=mergePlayers(fallbackData());
+
+let rows=[],cols=[],cells=[];
+
+let selected=-1;
+let score=0;
+let lives=3;
+let seconds=120;
+let running=false;
+let deadline=0;
+let timer=null;
+
+let db=null;
+let uid=null;
+
+let dataMode="Hazır arşiv";
+
+let username=getLocal("basganXoxName","");
+
+let record=Number(
+ getLocal("basganXoxRecord","0")
+);
+
+if(!Number.isFinite(record))record=0;
+
+$("record").textContent=record;
+
+/* OTOMATİK VERİ */
+
+async function loadPlayers(){
+
+ try{
+
+  const saved=JSON.parse(
+   getLocal("basganXoxV5Data","null")
+  );
+
+  if(Array.isArray(saved)){
+
+   players=mergePlayers([
+    ...saved,
+    ...fallbackData()
+   ]);
+
+   dataMode="Önbellek";
+
+  }
+
+ }catch{}
+
+ newGame();
+
+ const controller=new AbortController();
+
+ const timeout=setTimeout(
+ ()=>controller.abort(),22000
+ );
+
+ try{
+
+  const r=await fetch(API,{
+   signal:controller.signal
+  });
+
+  const d=await r.json();
+
+  if(!r.ok||!Array.isArray(d.players)||
+  !d.players.length)
+   throw new Error("Veri yok");
+
+  players=mergePlayers([
+   ...d.players,
+   ...fallbackData()
+  ]);
+
+  setLocal("basganXoxV5Data",
+   JSON.stringify(d.players));
+
+  dataMode="Otomatik veri";
+
+ }catch{}
+
+ finally{
+
+  clearTimeout(timeout);
+
+  $("gameStatus").textContent=
+  "🦁 "+players.length+" futbolcu • "+dataMode;
+
+ }
+
+}
+
+/* FOTOĞRAFLAR */
+
+const PLACEHOLDER=
+"data:image/svg+xml;charset=utf-8,"+
+encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 100 100">
+<rect width="100" height="100" fill="#f7edd3"/>
+<circle cx="50" cy="31" r="18" fill="#b58a35"/>
+<path d="M15 100V80Q15 58 50 58Q85 58 85 80V100"
+fill="#ad0b28"/>
+<path d="M50 58Q85 58 85 80V100H50Z"
+fill="#f2c44d"/>
+</svg>`);
+
+function imageURL(url){
+
+ if(!url)return PLACEHOLDER;
+
+ try{
+
+  const u=new URL(url);
+
+  if(!["https:","http:"].includes(u.protocol))
+   return PLACEHOLDER;
+
+  u.protocol="https:";
+
+  if(u.hostname==="commons.wikimedia.org"&&
+  u.pathname.includes("Special:FilePath")){
+
+   u.searchParams.set("width","250");
+
+  }
+
+  return u.href;
+
+ }catch{
+
+  return PLACEHOLDER;
+
+ }
+
+}
+
+const photoCache=new Map();
+
+async function findPhoto(p){
+
+ if(p.photo)return imageURL(p.photo);
+
+ if(photoCache.has(p.id))
+  return photoCache.get(p.id);
+
+ const task=(async()=>{
+
+  try{
+
+   const url=
+   "https://en.wikipedia.org/w/api.php"+
+   "?action=query&generator=search"+
+   "&gsrsearch="+encodeURIComponent(
+    p.name+" footballer"
+   )+
+   "&gsrlimit=3&prop=pageimages"+
+   "&pithumbsize=250&format=json&origin=*";
+
+   const r=await fetch(url);
+
+   const d=await r.json();
+
+   const pages=Object.values(d.query?.pages||{});
+
+   const name=normalize(p.name);
+
+   const page=pages.find(x=>{
+
+    const title=normalize(x.title);
+
+    return title===name||
+    title.startsWith(name+" ");
+
+   });
+
+   if(page?.thumbnail?.source){
+
+    p.photo=imageURL(page.thumbnail.source);
+
+    return p.photo;
+
+   }
+
+  }catch{}
+
+  return PLACEHOLDER;
+
+ })();
+
+ photoCache.set(p.id,task);
+
+ return task;
+
+}
+
+function hydrateImages(root){
+
+ root.querySelectorAll("img[data-player]")
+ .forEach(async img=>{
+
+  const p=players.find(
+   x=>x.id===img.dataset.player
+  );
+
+  img.onerror=()=>{
+
+   img.onerror=null;
+
+   img.src=PLACEHOLDER;
+
+  };
+
+  if(p)img.src=await findPhoto(p);
+
+ });
+
+}
+
+/* GERÇEK 3X3 XOX */
+
+function shuffle(a){
+
+ const b=[...a];
+
+ for(let i=b.length-1;i>0;i--){
+
+  const j=Math.floor(Math.random()*(i+1));
+
+  [b[i],b[j]]=[b[j],b[i]];
+
+ }
+
+ return b;
+
+}
+
+function candidates(club,country){
+
+ return players.filter(p=>
+
+  p.clubs.includes(club)&&
+  p.countries.includes(country)
+
+ );
+
+}
+
+function solvable(r,c,filled=[]){
+
+ const used=new Set(
+  filled.filter(Boolean).map(p=>p.id)
+ );
+
+ const sets=r.flatMap((club,i)=>
+
+  c.map((country,j)=>({
+
+   index:i*3+j,
+
+   list:candidates(club,country)
+
+  }))
+
+ ).filter(x=>!filled[x.index])
+ .map(x=>x.list)
+ .sort((a,b)=>a.length-b.length);
+
+ function solve(i){
+
+  if(i===sets.length)return true;
+
+  for(const p of sets[i]){
+
+   if(used.has(p.id))continue;
+
+   used.add(p.id);
+
+   if(solve(i+1))return true;
+
+   used.delete(p.id);
+
+  }
+
+  return false;
+
+ }
+
+ return solve(0);
+
+}
+
+let previousBoard="";
+
+function createBoard(){
+
+ const otherClubs=Object.keys(CLUBS)
+ .filter(c=>c!==GS&&
+ players.some(p=>p.clubs.includes(c)));
+
+ for(let attempt=0;attempt<300;attempt++){
+
+  /* Galatasaray her zaman ilk satır */
+
+  const r=[GS,...shuffle(otherClubs).slice(0,2)];
+
+  if(r.length!==3)continue;
+
+  const possible=Object.keys(COUNTRIES)
+  .filter(country=>
+
+   r.every(club=>
+    candidates(club,country).length>0
+   )
+
+  );
+
+  if(possible.length<3)continue;
+
+  const c=shuffle(possible).slice(0,3);
+
+  const signature=
+  [...r].sort().join("|")+
+  [...c].sort().join("|");
+
+  if(signature===previousBoard)continue;
+
+  if(solvable(r,c)){
+
+   rows=r;
+   cols=c;
+
+   previousBoard=signature;
+
+   return true;
+
+  }
+
+ }
+
+ rows=[GS,"Q8682","Q7156"];
+
+ cols=["Q155","Q142","Q183"];
+
+ return solvable(rows,cols);
+
+}
+
+function newGame(){
+
+ clearInterval(timer);
+
+ score=0;
+ lives=3;
+ seconds=120;
+ selected=-1;
+ deadline=0;
+
+ cells=Array(9).fill(null);
+
+ running=createBoard();
+
+ $("search").value="";
+ $("search").disabled=true;
+ $("results").innerHTML="";
+ $("message").textContent="";
+
+ $("target").textContent=
+ running?"Bir kutucuk seç • Süre başlayacak":
+ "Uygun tablo oluşturulamadı.";
+
+ $("gameStatus").textContent=
+ "🦁 "+players.length+" futbolcu • "+dataMode;
+
+ renderBoard();
+
+ updateStats();
+
+}
+
+function renderBoard(){
+
+ let html=`
+
+ <div class="heading"
+ style="font-size:28px;color:#b58a35">
+ ♛
+ </div>`;
+
+ cols.forEach(c=>{
+
+  const info=COUNTRIES[c];
+
+  html+=`
+
+  <div class="heading">
+
+   <img class="flag"
+   src="https://flagcdn.com/w80/${info[1]}.png"
+   alt=""
+   onerror="this.style.display='none'">
+
+   ${esc(info[0])}
+
+  </div>`;
+
+ });
+
+ rows.forEach((r,i)=>{
+
+  const club=CLUBS[r];
+
+  html+=`
+
+  <div class="heading ${r===GS?"gsHeading":""}">
+
+   <img
+   src="https://media.api-sports.io/football/teams/${club[1]}.png"
+   alt=""
+   onerror="this.style.display='none'">
+
+   ${esc(club[0])}
+
+  </div>`;
+
+  cols.forEach((c,j)=>{
+
+   const index=i*3+j;
+
+   const p=cells[index];
+
+   html+=`
+
+   <button id="cell${index}"
+
+   class="cell
+   ${r===GS?"gsCell":""}
+   ${selected===index?"selected":""}
+   ${p?"correct":""}"
+
+   onclick="selectCell(${index})"
+
+   ${p||!running?"disabled":""}>
+
+   ${p?`
+
+    <img data-player="${esc(p.id)}"
+    src="${esc(imageURL(p.photo))}">
+
+    <span>${esc(p.name)}</span>
+
+   `:"?"}
+
+   </button>`;
+
+  });
+
+ });
+
+ $("board").innerHTML=html;
+
+ hydrateImages($("board"));
+
+}
+
+function selectCell(index){
+
+ if(!running||cells[index])return;
+
+ selected=index;
+
+ startTimer();
+
+ const r=rows[Math.floor(index/3)];
+
+ const c=cols[index%3];
+
+ $("target").textContent=
+ CLUBS[r][0]+" × "+COUNTRIES[c][0];
+
+ $("search").disabled=false;
+
+ $("search").value="";
+
+ $("results").innerHTML="";
+
+ $("message").textContent="";
+
+ renderBoard();
+
+ $("search").focus();
+
+}
+
+function startTimer(){
+
+ if(deadline||!running)return;
+
+ deadline=Date.now()+120000;
+
+ timer=setInterval(()=>{
+
+  if(!running)return;
+
+  seconds=Math.max(0,
+
+   Math.ceil((deadline-Date.now())/1000)
+
+  );
+
+  updateStats();
+
+  if(seconds<=0)
+
+   finishGame("⏰ Süre doldu!");
+
+ },250);
+
+}
+
+/* FUTBOLCU ARAMA */
+
+$("search").addEventListener("input",()=>{
+
+ const q=normalize($("search").value);
+
+ $("results").innerHTML="";
+
+ if(q.length<2)return;
+
+ const list=players.filter(p=>
+
+  normalize(p.name).includes(q)
+
+ ).sort((a,b)=>
+
+  Number(normalize(b.name).startsWith(q))-
+  Number(normalize(a.name).startsWith(q))
+
+ ).slice(0,15);
+
+ list.forEach(p=>{
+
+  const btn=document.createElement("button");
+
+  btn.className="player";
+
+  btn.innerHTML=`
+
+   <img data-player="${esc(p.id)}"
+   src="${esc(imageURL(p.photo))}">
+
+   <div>
+
+    <b>${esc(p.name)}</b>
+
+    <small>Futbolcu seç</small>
+
+   </div>`;
+
+  btn.onclick=()=>answer(p);
+
+  $("results").appendChild(btn);
+
+ });
+
+ if(!list.length){
+
+  $("results").textContent=
+  "Futbolcu bulunamadı.";
+
+ }
+
+ hydrateImages($("results"));
+
+});
+
+/* SES EFEKTLERİ */
+
+let soundContext;
+
+function playEffect(correct){
+
+ try{
+
+  const AudioCtx=
+  window.AudioContext||window.webkitAudioContext;
+
+  if(!AudioCtx)return;
+
+  soundContext=soundContext||new AudioCtx();
+
+  if(soundContext.state==="suspended")
+   soundContext.resume().catch(()=>{});
+
+  const osc=soundContext.createOscillator();
+
+  const gain=soundContext.createGain();
+
+  osc.connect(gain);
+
+  gain.connect(soundContext.destination);
+
+  osc.type=correct?"sine":"triangle";
+
+  const now=soundContext.currentTime;
+
+  osc.frequency.setValueAtTime(
+   correct?520:180,now
+  );
+
+  osc.frequency.exponentialRampToValueAtTime(
+   correct?850:90,now+.15
+  );
+
+  gain.gain.setValueAtTime(.07,now);
+
+  gain.gain.exponentialRampToValueAtTime(
+   .001,now+.25
+  );
+
+  osc.start(now);
+
+  osc.stop(now+.26);
+
+ }catch{}
+
+}
+
+/* CEVAP KONTROLÜ */
+
+function answer(p){
+
+ if(!running||selected<0||cells[selected])
+  return;
+
+ if(deadline&&Date.now()>=deadline){
+
+  finishGame("⏰ Süre doldu!");
+
+  return;
+
+ }
+
+ if(cells.some(x=>x&&x.id===p.id)){
+
+  $("message").style.color="#b58a35";
+
+  $("message").textContent=
+  "Bu futbolcuyu zaten kullandın!";
+
+  return;
+
+ }
+
+ const club=rows[Math.floor(selected/3)];
+
+ const country=cols[selected%3];
+
+ if(p.clubs.includes(club)&&
+ p.countries.includes(country)){
+
+  const trial=[...cells];
+
+  trial[selected]=p;
+
+  if(!solvable(rows,cols,trial)){
+
+   $("message").style.color="#b58a35";
+
+   $("message").textContent=
+   "Doğru futbolcu! Başka kutu için gerekli. Farklı bir isim dene.";
+
+   return;
+
+  }
+
+  cells[selected]=p;
+
+  score+=100;
+
+  playEffect(true);
+
+  $("message").style.color="#198754";
+
+  $("message").textContent=
+  club===GS?
+  "🦁 Helal olsun Aslan! +100 PUAN":
+  "✓ Doğru cevap! +100 PUAN";
+
+  selected=-1;
+
+  $("search").disabled=true;
+
+  $("target").textContent="Yeni kutucuk seç";
+
+  renderBoard();
+
+ }else{
+
+  lives--;
+
+  playEffect(false);
+
+  $("message").style.color="#ad0b28";
+
+  $("message").textContent=
+  "✗ Yanlış eşleşme! Bir hakkın gitti.";
+
+  const cell=$("cell"+selected);
+
+  if(cell){
+
+   cell.classList.add("wrong");
+
+   setTimeout(()=>{
+
+    cell.classList.remove("wrong");
+
+   },400);
+
+  }
+
+ }
+
+ $("search").value="";
+
+ $("results").innerHTML="";
+
+ updateStats();
+
+ if(cells.every(Boolean)){
+
+  finishGame("🏆 ASLANLARIN KRALI! 9/9");
+
+ }else if(lives<=0){
+
+  finishGame("Oyun bitti! Tekrar dene.");
+
+ }
+
+}
+
+function updateStats(){
+
+ $("score").textContent=score;
+
+ $("lives").textContent=
+
+ "♥".repeat(Math.max(0,lives))+
+
+ "♡".repeat(3-Math.max(0,lives));
+
+ $("timer").textContent=
+
+ String(Math.floor(seconds/60)).padStart(2,"0")
+
+ +":"
+
+ +String(seconds%60).padStart(2,"0");
+
+}
+
+async function finishGame(text){
+
+ if(!running)return;
+
+ running=false;
+
+ clearInterval(timer);
+
+ selected=-1;
+
+ $("search").disabled=true;
+
+ $("results").innerHTML="";
+
+ $("target").textContent=text;
+
+ renderBoard();
+
+ if(score>record){
+
+  record=score;
+
+  setLocal("basganXoxRecord",record);
+
+  $("record").textContent=record;
+
+ }
+
+ await saveScore(score);
+
+}
+
+/* FIREBASE */
+
+async function initFirebase(){
+
+ try{
+
+  if(typeof firebase==="undefined")
+   throw new Error("Firebase yüklenmedi");
+
+  if(!firebase.apps.length)
+   firebase.initializeApp(firebaseConfig);
+
+  db=firebase.database();
+
+  firebase.auth().onAuthStateChanged(user=>{
+
+   uid=user?user.uid:null;
+
+   if(user){
+
+    $("online").textContent=
+    "🟢 Online giriş başarılı";
+
+    if(record>0&&username)
+     saveScore(record);
+
+   }
+
+  });
+
+  if(!firebase.auth().currentUser){
+
+   await firebase.auth().signInAnonymously();
+
+  }
+
+ }catch(e){
+
+  $("online").textContent=
+  "🟡 Çevrimdışı mod • Yerel rekor aktif";
+
+  console.warn(e.message);
+
+ }
+
+}
+
+async function saveScore(finalScore){
+
+ if(!db||!uid||!username||!finalScore)
+  return;
+
+ if(finalScore<0||finalScore>900||
+ finalScore%100!==0)return;
+
+ const finalName=username;
+
+ try{
+
+  const ref=db.ref("basgan_xox/scores/"+uid);
+
+  await ref.transaction(old=>{
+
+   if(old&&old.score>=finalScore)return;
+
+   return{
+
+    name:finalName,
+
+    score:finalScore,
+
+    updatedAt:Date.now()
+
+   };
+
+  });
+
+  $("online").textContent=
+  "🟢 Online rekor sistemi aktif";
+
+ }catch{
+
+  $("online").textContent=
+  "🟡 Online puan kaydedilemedi";
+
+ }
+
+}
+
+/* PROFİL */
+
+function openModal(title,content){
+
+ $("modalTitle").textContent=title;
+
+ $("modalContent").innerHTML=content;
+
+ $("modal").hidden=false;
+
+}
+
+function closeModal(){
+
+ $("modal").hidden=true;
+
+}
+
+function showProfile(){
+
+ openModal("🦁 BASGAN PROFİL",`
+
+  <div style="text-align:center;
+  font-size:50px">🦁</div>
+
+  <p style="text-align:center;color:#b58a35">
+  Kullanıcı adını belirle
+  </p>
+
+  <input id="profileName"
+  maxlength="25"
+  placeholder="Kullanıcı adın"
+  value="${esc(username)}">
+
+  <button class="goldbtn"
+  style="margin-top:12px"
+  onclick="saveProfile()">KAYDET</button>
+
+  <p id="profileError"
+  style="color:#ad0b28;font-size:12px"></p>
+
+  <p style="text-align:center;
+  font-size:11px;color:#958a79">
+  E-posta veya şifre gerekmez.
+  </p>
+
+ `);
+
+}
+
+function saveProfile(){
+
+ const name=$("profileName").value.trim();
+
+ if(name.length<2){
+
+  $("profileError").textContent=
+  "En az 2 karakter yazmalısın.";
+
+  return;
+
+ }
+
+ username=name;
+
+ setLocal("basganXoxName",name);
+
+ closeModal();
+
+ if(record>0)saveScore(record);
+
+}
+
+/* SIRALAMA */
+
+async function showRanks(){
+
+ openModal(
+
+ "🏆 ASLANLAR LİGİ",
+
+ "<p>Yükleniyor...</p>"
+
+ );
+
+ if(!db||!uid){
+
+  $("modalContent").textContent=
+  "Online sıralama kullanılamıyor. Rekorun: "+record;
+
+  return;
+
+ }
+
+ try{
+
+  const snapshot=await db.ref(
+   "basgan_xox/scores"
+  )
+  .orderByChild("score")
+  .limitToLast(50)
+  .once("value");
+
+  const list=[];
+
+  snapshot.forEach(s=>{
+
+   list.push({
+    uid:s.key,
+    ...s.val()
+   });
+
+  });
+
+  list.sort((a,b)=>b.score-a.score);
+
+  if($("modalTitle").textContent!==
+  "🏆 ASLANLAR LİGİ")return;
+
+  $("modalContent").innerHTML=list.map((p,i)=>`
+
+   <div class="rank">
+
+    <strong>
+    ${i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1}
+    </strong>
+
+    <b>
+     ${esc(p.name)}
+     ${p.uid===uid?" (Sen)":""}
+    </b>
+
+    <b>${Number(p.score)||0}</b>
+
+   </div>
+
+  `).join("")||"Henüz puan kaydı yok.";
+
+ }catch{
+
+  $("modalContent").textContent=
+  "Sıralama alınamadı. Rekorun: "+record;
+
+ }
+
+}
+
+/* NASIL OYNANIR */
+
+function showHelp(){
+
+ openModal("⚽ NASIL OYNANIR?",`
+
+ <div style="font-size:13px;line-height:1.9">
+
+  <p>1. Tablodan bir kutucuk seç.</p>
+
+  <p>2. Satırdaki takımda forma giymiş ve
+  sütundaki ülkeye uygun futbolcuyu bul.</p>
+
+  <p>3. Örneğin Galatasaray × Brezilya
+  için Felipe Melo yazabilirsin.</p>
+
+  <p>4. Her doğru cevap 100 puandır.</p>
+
+  <p>5. Aynı futbolcu iki kez kullanılamaz.</p>
+
+  <p>6. Üç yanlış hakkın ve 120 saniyen var.</p>
+
+  <p>7. Dokuz kutuyu tamamla,
+  900 puana ulaş!</p>
+
+  <p style="color:#ad0b28;font-weight:900">
+  Galatasaray her oyunda sabit!
+  </p>
+
+ </div>
+
+ `);
+
+}
+
+/* GÖRSEL KAYDET */
+
+async function saveImage(){
+
+ try{
+
+  if(typeof html2canvas==="undefined")
+   throw new Error("Kütüphane yüklenmedi");
+
+  const canvas=await html2canvas($("capture"),{
+
+   scale:2,
+
+   useCORS:true,
+
+   backgroundColor:"#ffffff",
+
+   imageTimeout:5000
+
+  });
+
+  const a=document.createElement("a");
+
+  a.download="BASGAN-XOX-GOLD-"+Date.now()+".png";
+
+  a.href=canvas.toDataURL("image/png");
+
+  document.body.appendChild(a);
+
+  a.click();
+
+  a.remove();
+
+ }catch{
+
+  $("message").textContent=
+  "Görsel oluşturulamadı.";
+
+ }
+
+}
+
+/* UYGULAMAYI BAŞLAT */
+
+loadPlayers();
+
+initFirebase();
+
+if(!username){
+
+ setTimeout(showProfile,600);
+
+}
+
+</script>
+
+</body>
+</html>
